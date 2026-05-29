@@ -14,3 +14,11 @@ CLAUDE.local.md
 # Code Briefcase tooling artifacts
 .code-briefcase/
 .code-briefcaseignore
+
+# Per-developer activated skills (symlinks into ~/.claude or ~/.agents skill
+# library). The lint/release/run-timebar skills below are real checked-in
+# dirs; these are machine-local symlinks and must not be committed.
+.claude/skills/ui-ux-pro-max
+.claude/skills/interaction-design
+.claude/skills/accessibility-checklist
+.claude/skills/prototype
