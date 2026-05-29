@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path // .tool_response.filePath // empty' | { read -r f; case \"$f\" in *.swift) swiftlint --fix --quiet \"$f\" >/dev/null 2>&1; swift format --in-place \"$f\" 2>/dev/null || true;; esac; }",
+            "statusMessage": "Formatting + linting Swift…"
+          }
+        ]
+      }
+    ]
+  }
+}

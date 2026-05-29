@@ -1,0 +1,16 @@
+.DS_Store
+.build/
+.swiftpm/
+.codex/
+.delegate/
+dist/
+DerivedData/
+*.xcuserstate
+*.log
+
+# Personal, per-developer Claude Code instructions
+CLAUDE.local.md
+
+# Code Briefcase tooling artifacts
+.code-briefcase/
+.code-briefcaseignore

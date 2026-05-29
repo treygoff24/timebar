@@ -1,0 +1,136 @@
+# SwiftLint configuration for Timebar.
+#
+# Philosophy: `swift format` (see .swift-format) owns *layout* — indentation,
+# wrapping, spacing. SwiftLint owns *correctness, idiom, and safety*. So the
+# pure-formatting opt-in rules are intentionally NOT enabled here (they would
+# fight the format-on-edit hook); everything else that raises code quality is.
+#
+# This config is deliberately strict. Violations are a to-do list, not noise to
+# be silenced — prefer fixing the code over disabling a rule. `swiftlint --fix`
+# auto-corrects the mechanical ones.
+
+included:
+  - Sources
+  - Tests
+  - Package.swift
+
+# `swift format` enforces trailing commas in multiline collections; trailing-comma
+# placement is layout, which the formatter owns. Disabling here avoids a tug-of-war.
+disabled_rules:
+  - trailing_comma
+
+excluded:
+  - .build
+  - dist
+  - .codex
+  - .delegate
+  - .code-briefcase
+
+# Match the formatter's 120-column line length (swift format wraps at 120, so
+# this should rarely fire — it's a backstop for lines the formatter can't break).
+line_length:
+  warning: 120
+  error: 200
+  ignores_urls: true
+  ignores_comments: false
+
+# Analyzer rules require a compiler log: `swiftlint analyze --compiler-log-path`.
+# Run separately from plain `swiftlint lint`. See CLAUDE.md.
+analyzer_rules:
+  - capture_variable
+  - typesafe_array_init
+  - unused_declaration
+  - unused_import
+
+opt_in_rules:
+  - accessibility_label_for_image
+  - accessibility_trait_for_button
+  - array_init
+  - async_without_await
+  - balanced_xctest_lifecycle
+  - closure_body_length
+  - comma_inheritance
+  - contains_over_filter_count
+  - contains_over_filter_is_empty
+  - contains_over_first_not_nil
+  - contains_over_range_nil_comparison
+  - convenience_type
+  - direct_return
+  - discarded_notification_center_observer
+  - discouraged_assert
+  - discouraged_default_parameter
+  - discouraged_none_name
+  - discouraged_optional_boolean
+  - discouraged_optional_collection
+  - empty_collection_literal
+  - empty_count
+  - empty_string
+  - empty_xctest_method
+  - enum_case_associated_values_count
+  - explicit_init
+  - extension_access_modifier
+  - fallthrough
+  - fatal_error_message
+  - file_name
+  - file_name_no_space
+  - final_test_case
+  - first_where
+  - flatmap_over_map_reduce
+  - force_unwrapping
+  - function_default_parameter_at_end
+  - identical_operands
+  - implicit_return
+  - implicitly_unwrapped_optional
+  - incompatible_concurrency_annotation
+  - joined_default_parameter
+  - last_where
+  - legacy_multiple
+  - legacy_objc_type
+  - local_doc_comment
+  - lower_acl_than_parent
+  - modifier_order
+  - no_empty_block
+  - no_magic_numbers
+  - non_overridable_class_declaration
+  - number_separator
+  - optional_enum_case_matching
+  - overridden_super_call
+  - override_in_extension
+  - pattern_matching_keywords
+  - prefer_condition_list
+  - prefer_key_path
+  - prefer_self_in_static_references
+  - prefer_self_type_over_type_of_self
+  - prefer_zero_over_explicit_init
+  - private_subject
+  - private_swiftui_state
+  - prohibited_super_call
+  - raw_value_for_camel_cased_codable_enum
+  - reduce_into
+  - redundant_final
+  - redundant_nil_coalescing
+  - redundant_self
+  - redundant_type_annotation
+  - return_value_from_void_function
+  - self_binding
+  - shorthand_optional_binding
+  - single_test_class
+  - sorted_first_last
+  - sorted_imports
+  - static_operator
+  - strict_fileprivate
+  - superfluous_else
+  - test_case_accessibility
+  - toggle_bool
+  - unavailable_function
+  - unhandled_throwing_task
+  - unneeded_escaping
+  - unneeded_parentheses_in_closure_argument
+  - unneeded_throws_rethrows
+  - unowned_variable_capture
+  - untyped_error_in_catch
+  - unused_parameter
+  - variable_shadowing
+  - weak_delegate
+  - xct_specific_matcher
+  - yoda_condition
