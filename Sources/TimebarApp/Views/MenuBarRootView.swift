@@ -9,6 +9,12 @@ struct MenuBarRootView: View {
         static let headerTitleSpacing: CGFloat = 2
         static let headerDividerHeight: CGFloat = 22
 
+        static let dayNavSpacing: CGFloat = 6
+        static let dayLabelMinWidth: CGFloat = 88
+        static let dayChangeAnimationDuration: Double = 0.2
+        static let addPopoverWidth: CGFloat = 320
+        static let popoverPadding: CGFloat = 12
+
         static let swatchSize: CGFloat = 12
         static let swatchCornerRadius: CGFloat = 3
         static let nowSwatchWidth: CGFloat = 2
@@ -27,7 +33,6 @@ struct MenuBarRootView: View {
     }
 
     @ObservedObject var store: TimebarStore
-    @State private var showsSettings = false
     @State private var showsAddTimeZone = false
 
     private let timer = Timer.publish(every: Metrics.tickInterval, on: .main, in: .common).autoconnect()
@@ -49,18 +54,6 @@ struct MenuBarRootView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            if showsAddTimeZone {
-                AddTimeZoneView(store: store)
-                    .padding(.horizontal, Metrics.sectionHorizontalPadding)
-                    .padding(.vertical, Metrics.sectionVerticalPadding)
-                Divider()
-            }
-            if showsSettings {
-                SettingsView(store: store)
-                    .padding(.horizontal, Metrics.sectionHorizontalPadding)
-                    .padding(.vertical, Metrics.sectionVerticalPadding)
-                Divider()
-            }
             TimeAlignmentGridView(store: store)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             Divider()
@@ -82,9 +75,10 @@ struct MenuBarRootView: View {
             VStack(alignment: .leading, spacing: Metrics.headerTitleSpacing) {
                 Text("Timebar")
                     .font(.headline)
-                Text("Home: \(store.homeDisplayName) • \(store.selectedHomeDateTitle)")
+                Text("Home: \(store.homeDisplayName)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
             Spacer()
             headerControls
@@ -99,74 +93,84 @@ struct MenuBarRootView: View {
             dayNavigationControls
             Divider()
                 .frame(height: Metrics.headerDividerHeight)
-            hourNavigationControls
-            Divider()
-                .frame(height: Metrics.headerDividerHeight)
-            viewToggleControls
+            addButton
+            settingsMenu
         }
     }
 
     private var dayNavigationControls: some View {
-        Group {
+        HStack(spacing: Metrics.dayNavSpacing) {
             Button {
-                store.shiftSelectedHomeDay(by: -1)
+                changeDay(by: -1)
             } label: {
                 Image(systemName: "chevron.left")
             }
             .help("Previous day")
             .accessibilityLabel("Previous day")
-            Button("Today") {
-                store.selectCurrentHomeHour()
-            }
-            .keyboardShortcut("t", modifiers: [])
+            Text(store.selectedDayLabel)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(store.isViewingToday ? Color.primary : Color.accentColor)
+                .frame(minWidth: Metrics.dayLabelMinWidth)
+                .animation(.easeInOut(duration: Metrics.dayChangeAnimationDuration), value: store.isViewingToday)
+                .accessibilityLabel("Selected day: \(store.selectedHomeDateTitle)")
             Button {
-                store.shiftSelectedHomeDay(by: 1)
+                changeDay(by: 1)
             } label: {
                 Image(systemName: "chevron.right")
             }
             .help("Next day")
             .accessibilityLabel("Next day")
+            if !store.isViewingToday {
+                Button("Today") {
+                    withAnimation(.easeInOut(duration: Metrics.dayChangeAnimationDuration)) {
+                        store.selectCurrentHomeHour()
+                    }
+                }
+                .keyboardShortcut("t", modifiers: [])
+                .transition(.opacity.combined(with: .move(edge: .trailing)))
+            }
         }
     }
 
-    private var hourNavigationControls: some View {
-        Group {
-            Button {
-                store.shiftSelectedHour(by: -1)
-            } label: {
-                Image(systemName: "minus")
-            }
-            .keyboardShortcut(.leftArrow, modifiers: [])
-            .help("Previous hour")
-            .accessibilityLabel("Previous hour")
-            Button {
-                store.shiftSelectedHour(by: 1)
-            } label: {
-                Image(systemName: "plus")
-            }
-            .keyboardShortcut(.rightArrow, modifiers: [])
-            .help("Next hour")
-            .accessibilityLabel("Next hour")
+    private var addButton: some View {
+        Button {
+            showsAddTimeZone.toggle()
+        } label: {
+            Label("Add", systemImage: "plus")
+        }
+        .help("Add timezone")
+        .popover(isPresented: $showsAddTimeZone, arrowEdge: .bottom) {
+            AddTimeZoneView(store: store, onAdded: { showsAddTimeZone = false })
+                .padding(Metrics.popoverPadding)
+                .frame(width: Metrics.addPopoverWidth)
         }
     }
 
-    private var viewToggleControls: some View {
-        Group {
-            Button {
-                showsAddTimeZone.toggle()
-                if showsAddTimeZone { showsSettings = false }
-            } label: {
-                Label("Add", systemImage: "plus")
+    private var settingsMenu: some View {
+        Menu {
+            Toggle(
+                "24-hour time",
+                isOn: Binding(
+                    get: { store.preferences.usesTwentyFourHourClock },
+                    set: { store.setTwentyFourHourClock($0) }
+                )
+            )
+            Button("Reset time zones") {
+                store.resetToDefaults()
             }
-            .help("Add timezone")
-            Button {
-                showsSettings.toggle()
-                if showsSettings { showsAddTimeZone = false }
-            } label: {
-                Image(systemName: "gearshape")
-            }
-            .accessibilityLabel("Settings")
-            .help("Settings")
+        } label: {
+            Label("Settings", systemImage: "gearshape")
+                .labelStyle(.iconOnly)
+        }
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Settings")
+        .accessibilityLabel("Settings")
+    }
+
+    private func changeDay(by days: Int) {
+        withAnimation(.easeInOut(duration: Metrics.dayChangeAnimationDuration)) {
+            store.shiftSelectedHomeDay(by: days)
         }
     }
 

@@ -14,8 +14,7 @@ struct TimeZoneRowHeaderView: View {
     let remove: () -> Void
     let moveUp: () -> Void
     let moveDown: () -> Void
-
-    @State private var isHovered = false
+    let isHovered: Bool
 
     private enum Metrics {
         static let rowSpacing: CGFloat = 8
@@ -28,7 +27,8 @@ struct TimeZoneRowHeaderView: View {
         static let abbreviationBackgroundOpacity: Double = 0.16
         static let controlSpacing: CGFloat = 2
         static let controlPadding: CGFloat = 4
-        static let controlBackgroundOpacity: Double = 0.9
+        static let controlBackgroundOpacity: Double = 0.55
+        static let controlFadeDuration: Double = 0.12
     }
 
     var body: some View {
@@ -43,8 +43,6 @@ struct TimeZoneRowHeaderView: View {
         }
         .padding(.horizontal, Metrics.rowSpacing)
         .frame(width: AppConstants.rowInfoColumnWidth, height: AppConstants.timelineRowHeight, alignment: .leading)
-        .contentShape(Rectangle())
-        .onHover { isHovered = $0 }
         .overlay(alignment: .trailing) { rowControls }
         .accessibilityElement(children: .contain)
     }
@@ -92,10 +90,11 @@ struct TimeZoneRowHeaderView: View {
             .font(.caption2)
             .foregroundStyle(.secondary)
             .padding(.horizontal, Metrics.controlPadding)
-            .background(.regularMaterial.opacity(Metrics.controlBackgroundOpacity), in: Capsule())
+            .background(Color.black.opacity(Metrics.controlBackgroundOpacity), in: Capsule())
             .padding(.trailing, Metrics.controlPadding)
             .opacity(isHovered ? 1 : 0)
             .allowsHitTesting(isHovered)
+            .animation(.easeInOut(duration: Metrics.controlFadeDuration), value: isHovered)
         }
     }
 

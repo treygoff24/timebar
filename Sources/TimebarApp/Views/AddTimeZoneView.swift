@@ -3,6 +3,7 @@ import TimebarCore
 
 struct AddTimeZoneView: View {
     @ObservedObject var store: TimebarStore
+    let onAdded: () -> Void
     @State private var query = ""
 
     private enum Metrics {
@@ -75,6 +76,7 @@ struct AddTimeZoneView: View {
     private func add(_ entry: TimeZoneEntry) {
         store.addEntry(entry)
         query = ""
+        onAdded()
     }
 
     private func addFirstResult() {

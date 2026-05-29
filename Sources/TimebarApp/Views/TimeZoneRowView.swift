@@ -25,6 +25,7 @@ struct TimeZoneRowView: View {
         static let nowLineShadowRadius: CGFloat = 1
         static let nowLineHalfWidthInset: CGFloat = 1
         static let cellCenterFraction: CGFloat = 0.5
+        static let selectionAnimationDuration: Double = 0.15
     }
 
     private var selectedIndex: Int? {
@@ -86,6 +87,7 @@ struct TimeZoneRowView: View {
                 .frame(width: AppConstants.hourCellWidth, height: AppConstants.timelineRowHeight)
                 .offset(x: CGFloat(selectedIndex) * AppConstants.hourCellWidth)
                 .allowsHitTesting(false)
+                .animation(.easeInOut(duration: Metrics.selectionAnimationDuration), value: selectedSlot.instant)
         }
     }
 

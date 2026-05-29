@@ -16,6 +16,12 @@ public final class TimebarStore: ObservableObject {
     /// Number of hourly slots shown in the alignment grid (one full day).
     private static let visibleHourCount = 24
 
+    private enum DayOffset {
+        static let today = 0
+        static let tomorrow = 1
+        static let yesterday = -1
+    }
+
     public init(
         persistence: TimeZonePersistence = TimeZonePersistence(),
         now: Date = Date()
@@ -58,6 +64,34 @@ public final class TimebarStore: ObservableObject {
 
     public var selectedHomeDateTitle: String {
         TimeFormatting.dateString(for: selectedInstant, in: homeTimeZone)
+    }
+
+    /// Whether the selected day is the current day in the home timezone.
+    public var isViewingToday: Bool {
+        homeCalendar.isDate(selectedInstant, inSameDayAs: liveNow)
+    }
+
+    /// Whole-day difference between the selected day and today, in the home timezone.
+    public var selectedDayOffset: Int {
+        let today = homeCalendar.startOfDay(for: liveNow)
+        let selectedDay = homeCalendar.startOfDay(for: selectedInstant)
+        return homeCalendar.dateComponents([.day], from: today, to: selectedDay).day ?? 0
+    }
+
+    /// Human label for the selected day: "Today" / "Tomorrow" / "Yesterday", else the date.
+    public var selectedDayLabel: String {
+        switch selectedDayOffset {
+        case DayOffset.today: return "Today"
+        case DayOffset.tomorrow: return "Tomorrow"
+        case DayOffset.yesterday: return "Yesterday"
+        default: return selectedHomeDateTitle
+        }
+    }
+
+    private var homeCalendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = homeTimeZone
+        return calendar
     }
 
     public func timeZone(for entry: TimeZoneEntry) -> TimeZone {
